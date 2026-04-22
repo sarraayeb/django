@@ -1,0 +1,28 @@
+{% extends 'music/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h3>Confirmation de suppression</h3>
+            </div>
+            <div class="card-body">
+                <p>Êtes-vous sûr de vouloir supprimer la playlist :</p>
+                <div class="alert alert-warning">
+                    <strong>"{{ playlist.nom }}"</strong>
+                </div>
+            </div>
+            <div class="card-footer">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'music:playlist_detail' playlist.pk %}" class="btn btn-secondary">Annuler</a>
+                        <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

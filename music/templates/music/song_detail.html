@@ -1,0 +1,42 @@
+{% extends 'music/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h2>🎵 {{ song.titre }}</h2>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Album :</div>
+                    <div class="col-md-8">
+                        <a href="{% url 'music:album_detail' song.album.pk %}">{{ song.album.titre }}</a>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Artiste :</div>
+                    <div class="col-md-8">{{ song.album.artiste }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Durée :</div>
+                    <div class="col-md-8">{{ song.duree|default:"Non renseignée" }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Piste n° :</div>
+                    <div class="col-md-8">{{ song.piste|default:"-" }}</div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'music:song_list' %}" class="btn btn-secondary">← Retour</a>
+                    <div>
+                        <a href="{% url 'music:song_edit' song.pk %}" class="btn btn-warning">Modifier</a>
+                        <a href="{% url 'music:song_delete' song.pk %}" class="btn btn-danger">Supprimer</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

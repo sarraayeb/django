@@ -1,0 +1,91 @@
+{% extends 'music/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>🎵 Toutes les chansons</h1>
+    <a href="{% url 'music:song_add' %}" class="btn btn-success">Ajouter</a>
+</div>
+
+<!-- Search bar -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-10">
+                <input type="text" name="search" class="form-control" 
+                       placeholder="Rechercher par titre, album ou artiste..." 
+                       value="{{ search_query }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Rechercher</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if songs %}
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Titre</th>
+            <th>Album</th>
+            <th>Artiste</th>
+            <th>Durée</th>
+            <th>Piste</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for song in songs %}
+        <tr>
+            <td>{{ song.titre }}</td>
+            <td>{{ song.album.titre }}</td>
+            <td>{{ song.album.artiste }}</td>
+            <td>{{ song.duree|default:"-" }}</td>
+            <td>{{ song.piste|default:"-" }}</td>
+            <td>
+                <a href="{% url 'music:song_detail' song.pk %}" class="btn btn-info btn-sm">Voir</a>
+                <a href="{% url 'music:song_edit' song.pk %}" class="btn btn-warning btn-sm">Modifier</a>
+                <a href="{% url 'music:song_delete' song.pk %}" class="btn btn-danger btn-sm">Supprimer</a>
+
+                <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#playlistModal{{ song.pk }}">
+                    ➕ Playlist
+                </button>
+            </td>
+        </tr>
+        
+        <!-- ajout a playlist -->
+        <div class="modal fade" id="playlistModal{{ song.pk }}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Ajouter "{{ song.titre }}" à une playlist</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form method="post" action="{% url 'music:song_add_to_playlist' song.pk %}">
+                        {% csrf_token %}
+                        <div class="modal-body">
+                            <label class="form-label">Choisir une playlist :</label>
+                            <select name="playlist_id" class="form-select" required>
+                                <option value="">-- Sélectionner une playlist --</option>
+                                {% for playlist in playlists %}
+                                <option value="{{ playlist.pk }}">{{ playlist.nom }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-primary">Ajouter</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-info">
+    {% if search_query %}Aucun résultat.{% else %}Aucune chanson pour le moment.{% endif %}
+</div>
+{% endif %}
+{% endblock %}

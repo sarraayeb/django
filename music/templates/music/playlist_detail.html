@@ -1,0 +1,71 @@
+{% extends 'music/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2>🎧 {{ playlist.nom }}</h2>
+                <div>
+                    <a href="{% url 'music:playlist_edit' playlist.pk %}" class="btn btn-warning btn-sm">Modifier</a>
+                    <a href="{% url 'music:playlist_delete' playlist.pk %}" class="btn btn-danger btn-sm">Supprimer</a>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if playlist.description %}
+                <p class="text-muted">{{ playlist.description }}</p>
+                <hr>
+                {% endif %}
+                
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4>Chansons dans cette playlist :{{ playlist.songs.count }}</h4>
+                    <a href="{% url 'music:playlist_add_song' playlist.pk %}" class="btn btn-primary btn-sm">
+                        Ajouter 
+                    </a>
+                </div>
+                
+                {% if playlist.songs.all %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Titre</th>
+                                <th>Album</th>
+                                <th>Artiste</th>
+                                <th>Durée</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for song in playlist.songs.all %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ song.titre }}</td>
+                                <td>{{ song.album.titre }}</td>
+                                <td>{{ song.album.artiste }}</td>
+                                <td>{{ song.duree|default:"-" }}</td>
+                                <td>
+                                    <a href="{% url 'music:song_detail' song.pk %}" class="btn btn-info btn-sm">Voir</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-warning text-center">
+                    <p>Cette playlist est vide.</p>
+                    <a href="{% url 'music:playlist_add_song' playlist.pk %}" class="btn btn-primary">
+                        Ajouter
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'music:playlist_list' %}" class="btn btn-secondary">← Retour</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

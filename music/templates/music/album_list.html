@@ -1,0 +1,60 @@
+{% extends 'music/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Tous les albums</h1>
+    <a href="{% url 'music:album_add' %}" class="btn btn-success">Ajouter un album</a>
+</div>
+
+<!-- Search bar -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-10">
+                <input type="text" name="search" class="form-control" 
+                       placeholder="Rechercher par titre, artiste ou genre..." 
+                       value="{{ search_query }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Rechercher</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if albums %}
+<div class="row">
+    {% for album in albums %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <!-- pochette -->
+            {% if album.pochette %}
+            <img src="{{ album.pochette.url }}" class="card-img-top" alt="{{ album.titre }}" style="height: 200px; object-fit: cover;">
+            {% else %}
+            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                <span class="text-white">🎵 Pas de pochette</span>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ album.titre }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ album.artiste }}</h6>
+                <p class="card-text">
+                    <strong>Genre:</strong> {{ album.genre|default:"-" }}<br>
+                    <strong>Chansons:</strong> {{ album.songs.count }}
+                </p>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'music:album_detail' album.pk %}" class="btn btn-info btn-sm">Voir</a>
+                <a href="{% url 'music:album_edit' album.pk %}" class="btn btn-warning btn-sm">Modifier</a>
+                <a href="{% url 'music:album_delete' album.pk %}" class="btn btn-danger btn-sm">Supprimer</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    {% if search_query %}Aucun résultat.{% else %}Aucun album pour le moment.{% endif %}
+</div>
+{% endif %}
+{% endblock %}

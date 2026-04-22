@@ -1,0 +1,55 @@
+{% extends 'music/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>🎧 Mes playlists</h1>
+    <a href="{% url 'music:playlist_add' %}" class="btn btn-success">Créer une playlist</a>
+</div>
+
+<!-- Search bar -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-10">
+                <input type="text" name="search" class="form-control" 
+                       placeholder="Rechercher une playlist..." 
+                       value="{{ search_query }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Rechercher</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if playlists %}
+<div class="row">
+    {% for playlist in playlists %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ playlist.nom }}</h5>
+                <p class="card-text">{{ playlist.description|truncatewords:20|default:"Pas de description" }}</p>
+                <p class="text-muted">
+                    <strong>{{ playlist.songs.count }}</strong> chanson(s)
+                </p>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'music:playlist_detail' playlist.pk %}" class="btn btn-info btn-sm">Voir</a>
+                <a href="{% url 'music:playlist_edit' playlist.pk %}" class="btn btn-warning btn-sm">Modifier</a>
+                <a href="{% url 'music:playlist_add_song' playlist.pk %}" class="btn btn-primary btn-sm">Ajouter des chansons</a>
+                <a href="{% url 'music:playlist_delete' playlist.pk %}" class="btn btn-danger btn-sm">Supprimer</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    {% if search_query %}Aucun résultat.{% else %}
+    Vous n'avez aucune playlist. 
+    <a href="{% url 'music:playlist_add' %}" class="alert-link">Créez votre première playlist !</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

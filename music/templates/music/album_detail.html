@@ -1,0 +1,56 @@
+{% extends 'music/base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>{{ album.artiste }} - {{ album.titre }}</h2>
+    </div>
+    <div class="card-body">
+        {% if album.pochette %}
+        <div class="text-center mb-4">
+            <img src="{{ album.pochette.url }}" alt="{{ album.titre }}" class="img-fluid" style="max-height: 300px; border-radius: 10px;">
+        </div>
+        {% else %}
+        <div class="text-center mb-4 text-muted">
+            <p>Pas de pochette disponible</p>
+        </div>
+        {% endif %}
+        
+        <div class="row mb-3">
+            <div class="col-md-3 fw-bold">Artiste :</div>
+            <div class="col-md-9">{{ album.artiste }}</div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-md-3 fw-bold">Genre :</div>
+            <div class="col-md-9">{{ album.genre|default:"-" }}</div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-md-3 fw-bold">Date de sortie :</div>
+            <div class="col-md-9">{{ album.date_sortie|default:"-" }}</div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-md-3 fw-bold">Chansons :</div>
+            <div class="col-md-9">
+                {% if album.songs.all %}
+                <ol>
+                    {% for song in album.songs.all %}
+                    <li>{{ song.titre }} {% if song.duree %}({{ song.duree }}){% endif %}</li>
+                    {% endfor %}
+                </ol>
+                {% else %}
+                Aucune chanson
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="card-footer">
+        <div class="d-flex justify-content-between">
+            <a href="{% url 'music:album_list' %}" class="btn btn-secondary">← Retour</a>
+            <div>
+                <a href="{% url 'music:album_edit' album.pk %}" class="btn btn-warning">Modifier</a>
+                <a href="{% url 'music:album_delete' album.pk %}" class="btn btn-danger">Supprimer</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
